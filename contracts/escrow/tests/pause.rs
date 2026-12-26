@@ -72,6 +72,7 @@ const NON_DEPOSIT_ENTRYPOINTS: &[&str] = &[
     "get_contribution",
     "next_escrow_id",
     "get_escrows",
+    "get_statuses",
     "get_status",
     "get_escrow",
     "get_unique_escrow",

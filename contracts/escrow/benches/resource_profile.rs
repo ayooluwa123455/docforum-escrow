@@ -28,7 +28,8 @@ use std::string::String as StdString;
 
 use docforum_escrow::{
     CreateItem, EscrowContract, EscrowContractClient, SettleAction, MAX_BATCH_SIZE,
-    MAX_CONDITION_REF_LEN, MAX_FEE_BPS, MAX_GET_ESCROWS, MAX_PAYEES, MAX_RELEASERS, MAX_SETTLE_OPS,
+    MAX_CONDITION_REF_LEN, MAX_FEE_BPS, MAX_GET_ESCROWS, MAX_GET_STATUSES, MAX_PAYEES,
+    MAX_RELEASERS, MAX_SETTLE_OPS,
 };
 use soroban_sdk::{
     contract, contracterror, contractimpl,
@@ -469,6 +470,25 @@ fn profile_once() -> std::vec::Vec<Measurement> {
     assert_eq!(records.len(), MAX_GET_ESCROWS);
     assert!(records.iter().all(|record| record
         .is_some_and(|escrow| escrow.status == docforum_escrow::EscrowStatus::Funded)));
+    measurements.push(measurement);
+
+    // The status cap is MAX_GET_STATUSES ids, each an existing Status entry:
+    // distinct keys force the maximum number of persistent reads.
+    let f = fixture();
+    f.fund_payer();
+    let mut ids = Vec::new(&f.env);
+    for _ in 0..MAX_GET_STATUSES {
+        ids.push_back(f.create());
+    }
+    let (measurement, statuses) =
+        measure_query("get_statuses", &f.env, || f.client.get_statuses(&ids));
+    assert_eq!(statuses.len(), MAX_GET_STATUSES);
+    assert!(
+        statuses
+            .iter()
+            .all(|status| status
+                .is_some_and(|status| status == docforum_escrow::EscrowStatus::Funded))
+    );
     measurements.push(measurement);
 
     let f = fixture();

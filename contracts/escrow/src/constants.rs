@@ -34,6 +34,18 @@ pub const MAX_SETTLE_OPS: u32 = 12;
 /// `EscrowData` shape; callers should chunk larger dashboards queries.
 pub const MAX_GET_ESCROWS: u32 = 24;
 
+/// Maximum number of escrow ids accepted by one `get_statuses` call.
+/// Measured against the read-only simulation budget: each id reads one
+/// lightweight `Status` entry instead of a full `EscrowData` record, so the
+/// cap can be higher than `MAX_GET_ESCROWS`. Distinct ids force one footprint
+/// ledger-entry read each. A full cap batch measures 130 of the 400 footprint
+/// entries a Mainnet transaction may touch (128 status reads plus 2 fixed
+/// entries), leaving 67.5% headroom; the 16,384-byte events-plus-return limit
+/// and CPU/memory limits stay far below their bounds. `tests/bulk_queries.rs`
+/// re-measures the cap and `benches/resource_profile.rs` records the baseline
+/// on every run. Callers should chunk larger dashboard queries.
+pub const MAX_GET_STATUSES: u32 = 128;
+
 /// Maximum number of tranches in a contract-level milestone escrow
 /// (issue #21, docs/adr/0016). Bounded to keep storage, iteration, and
 /// creation costs predictable on Soroban.

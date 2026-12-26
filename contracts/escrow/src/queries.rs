@@ -22,8 +22,9 @@ impl EscrowContract {
 
     /// Reads up to `MAX_GET_ESCROWS` funded escrow records in one call.
     /// Unknown ids and settled ids whose full records were reclaimed return
-    /// `None`; use `get_status` for a settled id's terminal status. The
-    /// over-cap case returns `BatchTooLarge` before any persistent read.
+    /// `None`; use `get_status` or `get_statuses` for a settled id's terminal
+    /// status. The over-cap case returns `BatchTooLarge` before any persistent
+    /// read.
     pub fn get_escrows(env: Env, ids: Vec<u64>) -> Result<Vec<Option<EscrowData>>, Error> {
         Self::extend_instance_ttl(&env);
         if ids.len() > MAX_GET_ESCROWS {
@@ -34,6 +35,24 @@ impl EscrowContract {
             records.push_back(Self::read_escrow(&env, id));
         }
         Ok(records)
+    }
+
+    /// Reads the current or terminal status of up to `MAX_GET_STATUSES` escrow
+    /// ids in one call, in input order. Only each id's lightweight `Status`
+    /// entry is read; it outlives the full record after settlement (ADR 0013),
+    /// so `None` means the id was never created. Duplicate ids are allowed and
+    /// answered once per occurrence. The over-cap case returns `BatchTooLarge`
+    /// before any `Status` read.
+    pub fn get_statuses(env: Env, ids: Vec<u64>) -> Result<Vec<Option<EscrowStatus>>, Error> {
+        Self::extend_instance_ttl(&env);
+        if ids.len() > MAX_GET_STATUSES {
+            return Err(Error::BatchTooLarge);
+        }
+        let mut statuses = Vec::new(&env);
+        for id in ids.iter() {
+            statuses.push_back(env.storage().persistent().get(&DataKey::Status(id)));
+        }
+        Ok(statuses)
     }
 
     /// Read-only status query. Reads the lightweight `Status` entry, which
