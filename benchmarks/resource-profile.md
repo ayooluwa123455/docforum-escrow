@@ -54,43 +54,44 @@ public function arrives with a reviewed cost.
 
 | Function | CPU instructions | Memory bytes |
 |---|---:|---:|
-| `accept` | 212,686 | 100,362 |
-| `cancel` | 485,561 | 159,733 |
-| `claim_refund` | 501,393 | 170,130 |
-| `close_failed_round` | 146,099 | 55,982 |
-| `contribute` | 666,204 | 233,697 |
-| `create_escrow` | 605,159 | 207,783 |
-| `create_escrow_release_time` | 605,398 | 208,065 |
-| `create_escrow_with_acceptance` | 605,155 | 207,751 |
-| `create_escrow_with_releasers` | 603,447 | 207,583 |
-| `create_escrow_with_uniqueness` | 683,299 | 242,328 |
-| `create_escrows` | 8,960,447 | 2,116,299 |
-| `create_pooled_escrow` | 260,838 | 118,160 |
-| `create_pooled_quorum_escrow` | 311,620 | 128,198 |
-| `create_pooled_release_deadline` | 261,075 | 118,442 |
-| `create_split_escrow` | 712,025 | 256,066 |
-| `extend_refund_after` | 227,543 | 106,500 |
+| `accept` | 214,449 | 101,959 |
+| `cancel` | 503,313 | 165,712 |
+| `claim_refund` | 501,453 | 170,154 |
+| `close_failed_round` | 146,159 | 56,006 |
+| `contribute` | 667,967 | 235,294 |
+| `create_escrow` | 606,354 | 209,205 |
+| `create_escrow_release_time` | 606,593 | 209,487 |
+| `create_escrow_with_acceptance` | 606,350 | 209,173 |
+| `create_escrow_with_releasers` | 604,642 | 209,005 |
+| `create_escrow_with_uniqueness` | 684,494 | 243,750 |
+| `create_escrows` | 8,979,567 | 2,139,051 |
+| `create_pooled_escrow` | 262,033 | 119,582 |
+| `create_pooled_quorum_escrow` | 312,815 | 129,620 |
+| `create_pooled_release_deadline` | 262,270 | 119,864 |
+| `create_split_escrow` | 713,220 | 257,488 |
+| `extend_refund_after` | 229,306 | 108,097 |
 | `get_allowed_tokens` | 57,252 | 21,944 |
 | `get_contribution` | 83,977 | 37,047 |
-| `get_escrow` | 133,493 | 70,697 |
-| `get_escrows` | 3,358,804 | 1,960,260 |
+| `get_escrow` | 134,808 | 72,015 |
+| `get_escrows` | 3,388,084 | 1,991,892 |
 | `get_pooled` | 81,072 | 36,525 |
-| `get_status` | 69,319 | 32,351 |
+| `get_status` | 69,407 | 32,351 |
+| `get_statuses` | 5,943,094 | 1,648,932 |
 | `get_unique_escrow` | 57,555 | 30,427 |
 | `next_escrow_id` | 63,058 | 27,815 |
 | `pause` | 86,391 | 28,102 |
-| `refund` | 518,404 | 164,093 |
-| `refund_with_approvals` | 493,285 | 161,157 |
-| `release` | 494,516 | 167,610 |
-| `release_split_8` | 2,213,647 | 500,618 |
-| `release_with_approvals` | 498,995 | 167,819 |
-| `rotate_releaser` | 238,106 | 109,567 |
-| `rotate_releaser_with_approvals` | 615,616 | 236,316 |
-| `settle` | 868,584 | 236,971 |
-| `settle_many` | 10,445,336 | 2,335,616 |
+| `refund` | 536,002 | 170,164 |
+| `refund_with_approvals` | 510,823 | 167,204 |
+| `release` | 510,608 | 173,818 |
+| `release_split_8` | 2,244,270 | 510,175 |
+| `release_with_approvals` | 515,087 | 174,027 |
+| `rotate_releaser` | 239,869 | 111,164 |
+| `rotate_releaser_with_approvals` | 617,379 | 237,913 |
+| `settle` | 885,287 | 244,145 |
+| `settle_many` | 11,476,501 | 2,569,122 |
 | `solvency` | 168,457 | 76,963 |
-| `top_up` | 647,481 | 213,230 |
-| `transfer_payee` | 194,541 | 89,906 |
+| `top_up` | 674,627 | 220,918 |
+| `transfer_payee` | 196,304 | 91,503 |
 | `unpause` | 87,250 | 27,950 |
 
 ## Updating the baseline
@@ -126,6 +127,7 @@ sees the trade instead of a diff that silently absorbs it.
 | `get_status` | One persistent entry read and enum decode; previously read and decoded full `EscrowData` |
 | `get_escrow` | Persistent full-record read, decode, and return-value serialization |
 | `get_escrows` | Up to 24 full-record reads, decodes, and return-value serialization |
+| `get_statuses` | Up to 128 `Status` entry reads, enum decodes, and return-value serialization |
 | `next_escrow_id` | Instance counter read and instance TTL extension |
 | `get_unique_escrow` | Payer/reference uniqueness-index read |
 | `get_pooled` | Pooled configuration read and return-value serialization |
@@ -175,9 +177,10 @@ contract.
 
 The added fixtures use the maximum fee for split creation and settlement,
 eight distinct split payees, ten releasers for quorum rotation and pooled
-quorum creation, and 24 full-size funded records for `get_escrows`. The named
-`release_split_8` case has eight recipients, the maximum fee, and a successful
-callback to the first payee.
+quorum creation, 24 full-size funded records for `get_escrows`, and 128
+existing `Status` entries for `get_statuses`. The named `release_split_8` case
+has eight recipients, the maximum fee, and a successful callback to the first
+payee.
 
 | Scenario | CPU instructions (400M) | Memory (40 MiB) | Other measured usage |
 |---|---:|---:|---|
@@ -185,7 +188,8 @@ callback to the first payee.
 | `create_pooled_quorum_escrow` | 311,620 (0.08%) | 128,198 (0.3%) | 800 event bytes; 5 writes / 2,048 write bytes |
 | `release_split_8` | 2,213,647 (0.55%) | 500,618 (1.2%) | 2,612 event bytes; 14 writes / 2,584 write bytes |
 | `rotate_releaser_with_approvals` | 615,616 (0.15%) | 236,316 (0.6%) | Ten-member set, all ten approvals |
-| `get_escrows` | 3,358,804 (0.84%) | 1,960,260 (4.7%) | 26 in-memory ledger entries (6.5% of 400); 37,740-byte return |
+| `get_escrows` | 3,388,084 (0.85%) | 1,991,892 (4.7%) | 26 in-memory ledger entries (6.5% of 400); 38,220-byte return |
+| `get_statuses` | 5,943,094 (1.49%) | 1,648,932 (3.9%) | 130 in-memory ledger entries (32.5% of 400); 3,596-byte return |
 
 The split creation and pooled-quorum creation use about 5% of the
 16,384-byte events-plus-return limit after allowing 16 bytes for the returned
@@ -194,7 +198,7 @@ leaving about 84% headroom. CPU, memory, writes and event payloads for these
 single calls are below their limits.
 
 `get_escrows` is the exception for output size. Its 24 maximum-shaped records
-serialize to 37,740 bytes with no emitted events, more than twice the
+serialize to 38,220 bytes with no emitted events, more than twice the
 16,384-byte events-plus-return transaction limit. Its 26 in-memory footprint
 entries use 6.5% of the 400-entry limit, leaving 93.5% headroom for ledger
 entries. The local native-budget simulation reports CPU, memory and footprint,
@@ -206,10 +210,18 @@ so `get_allowed_tokens` uses a populated two-address allowlist, matching the
 largest existing repository fixture; its return size grows with the immutable
 deployment configuration.
 
-Excluding `get_escrows` and `release_split_8`, the other new entry points stay
-below 1% of the CPU and memory limits in their measured fixtures. Read-only
-rows also report their serialized return and in-memory ledger-entry counts on
-the bench's stderr output.
+`get_statuses` avoids that output problem: each id returns only the compact
+status enum, so 128 maximum-cap answers serialize to 3,596 bytes with no
+emitted events, about 22% of the 16,384-byte events-plus-return limit. Its
+130 in-memory ledger entries (128 `Status` reads plus 2 fixed entries) use
+32.5% of the 400-entry footprint limit, leaving 67.5% headroom; CPU and memory
+stay under 4% of their limits. `tests/bulk_queries.rs` re-measures the cap and
+fails if the batch uses more than 70% of the footprint budget.
+
+Excluding `get_escrows`, `get_statuses` and `release_split_8`, the other new
+entry points stay below 1% of the CPU and memory limits in their measured
+fixtures. Read-only rows also report their serialized return and in-memory
+ledger-entry counts on the bench's stderr output.
 
 ## Worst-case batches vs Mainnet limits
 
